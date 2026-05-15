@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ORBX Robotics | Infinite Depth AI</title>
+    <style>
+        :root { --bg: #030305; --panel: #0d0d16; --accent: #2563eb; --accent-glow: rgba(37, 99, 235, 0.4); --text: #f1f5f9; }
+        body { font-family: 'Inter', sans-serif; background-color: var(--bg); color: var(--text); display: flex; height: 100vh; margin: 0; overflow: hidden; }
+        
+        /* Sidebar */
+        .sidebar { width: 280px; background: var(--panel); border-right: 1px solid #1e1e2e; display: flex; flex-direction: column; padding: 25px; }
+        .logo-area { margin-bottom: 40px; }
+        .logo-main { font-size: 24px; font-weight: 900; color: var(--accent); letter-spacing: 2px; }
+        .logo-sub { font-size: 10px; color: #64748b; letter-spacing: 4px; text-transform: uppercase; }
+        .history-item { padding: 12px; border-radius: 8px; cursor: pointer; font-size: 13px; margin-bottom: 8px; background: #16162a; border: 1px solid #27273a; transition: 0.2s; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .history-item:hover { border-color: var(--accent); background: #1e1e3a; }
+        .footer { font-size: 11px; color: #475569; border-top: 1px solid #1e1e2e; padding-top: 20px; margin-top: auto; }
+
+        /* Main Chat Area */
+        .main-chat { flex-grow: 1; display: flex; flex-direction: column; background: radial-gradient(circle at 90% 10%, #0f172a, var(--bg)); }
+        .header { padding: 20px 40px; border-bottom: 1px solid #1e1e2e; display: flex; justify-content: space-between; align-items: center; background: rgba(3, 3, 5, 0.9); backdrop-filter: blur(12px); }
+        .chip { background: #16162a; padding: 6px 15px; border-radius: 20px; font-size: 12px; border: 1px solid #27273a; display: flex; align-items: center; gap: 8px; }
+        .dot { width: 8px; height: 8px; background: #3b82f6; border-radius: 50%; box-shadow: 0 0 10px var(--accent); }
+
+        .chat-scroll { flex-grow: 1; padding: 40px; overflow-y: auto; display: flex; flex-direction: column; gap: 30px; }
+        .msg { max-width: 800px; line-height: 1.8; font-size: 15px; border-radius: 18px; padding: 22px 28px; animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .user-msg { background: var(--accent); align-self: flex-end; color: white; border-bottom-right-radius: 4px; box-shadow: 0 10px 25px var(--accent-glow); }
+        .bot-msg { background: var(--panel); align-self: flex-start; border-bottom-left-radius: 4px; border: 1px solid #1e1e2e; }
+
+        /* Engineering Typography */
+        pre { background: #000; padding: 20px; border-radius: 12px; color: #10b981; font-family: 'Fira Code', monospace; font-size: 13px; overflow-x: auto; border: 1px solid #1e1e2e; margin: 20px 0; }
+        .depth-tag { font-size: 10px; font-weight: 900; background: #334155; color: white; padding: 3px 8px; border-radius: 4px; margin-bottom: 10px; display: inline-block; text-transform: uppercase; }
+        .highlight { color: #60a5fa; font-weight: 800; }
+        .title { font-size: 22px; font-weight: 900; margin-bottom: 10px; color: var(--accent); display: block; }
+
+        /* Input area */
+        .input-bar { padding: 30px 40px; background: linear-gradient(to top, var(--bg), transparent); }
+        .input-box { display: flex; background: #16162a; border-radius: 16px; padding: 12px; border: 1px solid #27273a; box-shadow: 0 15px 40px rgba(0,0,0,0.6); }
+        input { flex-grow: 1; background: transparent; border: none; color: white; padding: 10px 20px; font-size: 16px; outline: none; }
+        button { background: var(--accent); color: white; border: none; padding: 0 35px; border-radius: 12px; font-weight: 800; cursor: pointer; transition: 0.3s; }
+        button:hover { filter: brightness(1.2); box-shadow: 0 0 25px var(--accent-glow); }
+
+        #auth { position: fixed; inset: 0; background: var(--bg); z-index: 1000; display: flex; justify-content: center; align-items: center; }
+        .card { background: var(--panel); padding: 50px; border-radius: 24px; text-align: center; border: 1px solid #1e1e2e; width: 360px; box-shadow: 0 20px 60px rgba(0,0,0,0.8); }
+    </style>
+</head>
+<body>
+
+    <div id="auth">
+        <div class="card">
+            <h1 style="color:var(--accent); margin-bottom:0px; font-size:32px;">ORBX</h1>
+            <p style="color:#64748b; margin-bottom:40px; letter-spacing:3px; font-size:12px;">ROBOTICS OS v6.0</p>
+            <input type="text" id="nIn" placeholder="ENGINEER NAME" style="width:85%; background:#000; border:1px solid #27273a; padding:15px; color:white; margin-bottom:25px; border-radius:10px; text-align:center; outline:none;">
+            <button onclick="st()" style="width:100%; height:55px;">INITIALIZE CORE</button>
+        </div>
+    </div>
+
+    <div class="sidebar">
+        <div class="logo-area">
+            <div class="logo-main">ORBX</div>
+            <div class="logo-sub">ROBOTICS</div>
+        </div>
+        <span class="nav-label">Neural History</span>
+        <div id="hst" style="flex-grow:1; overflow-y:auto;"></div>
+        <div class="footer">
+            <b>© ORBX Robotics 2026</b><br>
+            Lead Designer System<br>
+            <span style="color:#334155">Status: Authorized</span>
+        </div>
+    </div>
+
+    <div class="main-chat">
+        <header class="header">
+            <div class="chip"><div class="dot"></div> <span id="uN">Syncing...</span></div>
+            <div style="font-size:11px; color:#475569; letter-spacing:1px;">BIOBUZZ CAMPAIGN READY</div>
+        </header>
+
+        <div class="chat-scroll" id="win">
+            <div class="msg bot-msg">
+                <b>ORBX AI:</b> System Online. My knowledge layers are now synchronized. Ask me about <b>Pedro Pathing</b>, <b>Swerve pods</b>, or <b>BioBuzz geometry</b>—and if you need to go deeper, just ask. I'm ready to get technical.
+            </div>
+        </div>
+
+        <div class="input-bar">
+            <div class="input-box">
+                <input type="text" id="uI" placeholder="Ask a technical question..." onkeypress="if(event.key === 'Enter') sd()">
+                <button onclick="sd()">ANALYZE</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let lastT = "general"; 
+        let depth = 0; // The magic depth tracker
+        let user = localStorage.getItem('orbx_u');
+        
+        if (user) {
+            document.getElementById('auth').style.display = 'none';
+            document.getElementById('uN').innerText = user.toUpperCase();
+            upH();
+        }
+
+        function st() {
+            let n = document.getElementById('nIn').value;
+            if(n) { localStorage.setItem('orbx_u', n); location.reload(); }
+        }
+
+        function upH() {
+            let h = JSON.parse(localStorage.getItem('orbx_h') || '[]');
+            document.getElementById('hst').innerHTML = h.map(m => `<div class="history-item">${m}</div>`).join('');
+        }
+
+        function sd() {
+            let b = document.getElementById('uI');
+            let v = b.value.trim();
+            if(!v) return;
+
+            ad("YOU", v, "user-msg");
+            
+            let h = JSON.parse(localStorage.getItem('orbx_h') || '[]');
+            h.unshift(v);
+            localStorage.setItem('orbx_h', JSON.stringify(h.slice(0, 10)));
+            upH();
+
+            b.value = '';
+            
+            setTimeout(() => {
+                let r = getLayeredResponse(v.toLowerCase());
+                ad("ORBX AI", r, "bot-msg");
+            }, 500);
+        }
+
+        function ad(w, t, c) {
+            let win = document.getElementById('win');
+            let d = document.createElement('div');
+            d.className = `msg ${c}`;
+            d.innerHTML = `<b>${w}:</b><br>${t}`;
+            win.appendChild(d);
+            win.scrollTop = win.scrollHeight;
+        }
+
+        function getLayeredResponse(q) {
+            // Check if user wants more depth
+            if (q.includes('more') || q.includes('deeply') || q.includes('detail') || q.includes('explain')) {
+                depth++;
+            } else {
+                depth = 0; // Reset depth for a new topic
+            }
+
+            // Keyword detection to set the topic
+            if (q.includes('pedro') || q.includes('pathing') || q.includes('bezier')) lastT = "pedro";
+            if (q.includes('swerve') || q.includes('coaxial')) lastT = "swerve";
+            if (q.includes('biobuzz') || q.includes('design') || q.includes('pollen')) lastT = "biobuzz";
+            if (q.includes('state') || q.includes('fsm') || q.includes('logic')) lastT = "state";
+
+            // --- PEDRO PATHING LAYERS ---
+            if (lastT === "pedro") {
+                if (depth === 0) return `<span class="depth-tag">Level 1: Overview</span><span class="title">Pedro Pathing</span>
+                    Yo, Pedro Pathing is the move if you want fluid movement. Unlike RoadRunner's splines, it uses <span class="highlight">Bezier Curves</span>. This means your robot moves in a single mathematical flow rather than connecting tiny line segments. It's much smoother for your motors.`;
+                
+                if (depth === 1) return `<span class="depth-tag">Level 2: Technical Deep Dive</span><span class="title">Bezier Math & Followers</span>
+                    Alright, let's get into it. A Bezier curve is controlled by <b>Control Points</b>. The robot's position is calculated as: $P(t) = (1-t)^2P_0 + 2(1-t)tP_1 + t^2P_2$. 
+                    <br><br>The <span class="highlight">Follower</span> class doesn't just look at where you are; it looks at where you *should* be and calculates a <b>Centripetal Force</b> correction. This prevents the robot from drifting outward when taking a sharp turn at 435 RPM.`;
+                
+                return `<span class="depth-tag">Level 3: Mastery Mode</span><span class="title">Feedforward Tuning</span>
+                    To master Pedro, you need to tune <span class="highlight">kV</span> and <span class="highlight">kA</span> (Velocity and Acceleration feedforward). 
+                    <br><br><b>The Secret:</b> Use a "Look-ahead" distance. By calculating the curvature $k = \frac{|x'y'' - y'x''|}{(x'^2 + y'^2)^{3/2}}$, the robot can slow down *before* it hits the turn, ensuring you never skip an encoder tick. This is how the #1 world-ranked teams stay frame-perfect.`;
+            }
+
+            // --- SWERVE LAYERS ---
+            if (lastT === "swerve") {
+                if (depth === 0) return `<span class="depth-tag">Level 1: Overview</span><span class="title">Coaxial Swerve</span>
+                    Swerve is the ultimate drivetrain. You have 4 "pods" that can rotate 360 degrees. It lets you strafe, drive, and rotate all at once with zero friction. It’s hard to build, but it's the king of the field.`;
+
+                if (depth === 1) return `<span class="depth-tag">Level 2: Vector Mapping</span><span class="title">The Math of 8 Motors</span>
+                    In a <span class="highlight">Coaxial Swerve</span>, you have to map your controller's joystick $(x, y, r)$ onto 4 vectors. 
+                    <br><br><b>Vector Calculation:</b> For each wheel, we calculate the <b>Resultant Vector</b>. If your pod is at an angle of 45° but you want to move at 90°, your code has to calculate the shortest path. 
+                    <pre>double delta = Math.atan2(sin, cos) - currentAngle;</pre>
+                    You then use a <b>PID Controller</b> on the steering motor to minimize that delta.`;
+
+                return `<span class="depth-tag">Level 3: Mastery Mode</span><span class="title">Zero-ing & Absolute Encoders</span>
+                    The pro-level problem with Swerve is the "Start-up Grind." If your wheels aren't perfectly straight when you turn the robot on, it'll tear itself apart. 
+                    <br><br><b>The Mastery Fix:</b> You must use <span class="highlight">Absolute Magnetic Encoders</span> (like the REV Through-Bore) geared 1:1 with the pod rotation. Your code should read the absolute position *once* during <code>init()</code> and set that as the offset. This means you never have to manually straighten your wheels before a match.`;
+            }
+
+            // --- BIOBUZZ LAYERS ---
+            if (lastT === "biobuzz") {
+                if (depth === 0) return `<span class="depth-tag">Level 1: Overview</span><span class="title">BioBuzz Strategy</span>
+                    This season is all about <span class="highlight">Pollen</span> (3-inch balls). You need to be fast and you need a high-volume intake. If you can't suck up 5 balls in 2 seconds, you're going to lose the cycle race.`;
+
+                if (depth === 1) return `<span class="depth-tag">Level 2: Intake Physics</span><span class="title">Floating Geometry</span>
+                    Let's talk geometry. A fixed-height intake will jam when it hits a pile of Pollen. 
+                    <br><br><b>The Deep Design:</b> Use a <span class="highlight">Floating Lexan Intake</span>. The rollers should be on a pivot with a surgical tubing "spring." This allows the intake to lift itself up by 0.5 inches when it hits a cluster, preventing a jam and keeping your intake speed at 100%.`;
+
+                return `<span class="depth-tag">Level 3: Mastery Mode</span><span class="title">Outtake Compression</span>
+                    To score in the Hive high-goal, you need a fast delivery. 
+                    <br><br><b>The Master Setup:</b> Don't just use a bucket. Use a <b>Gravity-Fed Slide</b> with a "Flicker" servo. By tilting your bucket at exactly 42 degrees, the Pollen slides out using purely kinetic energy, saving you 1.5 seconds per scoring cycle. Over a match, that's an extra 30 points.`;
+            }
+
+            return "Yo! I'm ready to dive deep. Ask me about <b>Pedro Pathing</b>, <b>Swerve</b>, or <b>BioBuzz</b>. And remember—if you want more detail, just ask!";
+        }
+    </script>
+</body>
+</html>
